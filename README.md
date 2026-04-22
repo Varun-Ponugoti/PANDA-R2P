@@ -127,31 +127,4 @@ All tunable parameters are in `src/config.py`:
 
 ---
 
-## How It Works
 
-### 1. Planning (BiRRT + CBS)
-
-The planner grows two trees simultaneously — one from the start configuration (solved via IK to a target end-effector pose) and one from the goal. Each iteration, the leading tree extends toward a random collision-free sample; the following tree attempts to connect to the newest node. When the trees come within `GOAL_THRESH` of each other, a path is extracted and reversed into a start→goal sequence.
-
-The raw path is then passed to the CBS optimiser, which scans forward and tries to shortcut directly between non-adjacent waypoints. The shortcut is accepted only if all interpolated intermediate configurations are collision-free. This reduces the number of waypoints significantly before trajectory generation.
-
-### 2. Trajectory Generation (Quintic Polynomials)
-
-Each waypoint-to-waypoint segment is interpolated with a 5th-order polynomial that satisfies zero velocity at start/goal and blended velocities at interior nodes (Eq. 13). Segment durations are scaled proportionally to joint-space distance so short segments don't produce velocity spikes. On a mid-execution replan, the transition segment preserves the robot's current position, velocity, and acceleration (Eq. 14).
-
-### 3. Dynamic Obstacle Rewiring
-
-During animation, bounding-volume cylinders are computed along the planned end-effector path. Each simulation frame, the incoming sphere's bounding volume is tested against every path cylinder. On the first collision, anchor nodes are identified one cylinder before and after the blocked region, a local BiRRT runs at reduced step size (0.08 rad) to find a detour, and the result is spliced back into the full path. The robot continues executing from its current state using an Eq. 14 transition.
-
-### 4. Self-Motion Avoidance
-
-Link bounding volumes are inflated by 1.3× for early detection. When a link BV intersects an obstacle, the arm angle ψ — the rotation of the elbow around the shoulder→wrist axis — is computed (Eq. 10). The side of the arm plane the obstacle lies on determines the rotation direction (Eq. 11). Algorithm 2 then searches for a feasible alternative arm angle by solving PyBullet IK with elbow-biased seeds, verifying that the EE pose is preserved (< 20 mm / < 0.08 quaternion error) and the result is collision-free. The target waypoint in the path is replaced in-place; no global replan is needed.
-
----
-
-## Output
-
-Trajectory plots are saved automatically to `plots/` when you press Ctrl-C:
-
-- `plots/raw_path.png` — joint position, velocity, acceleration for the raw BiRRT path
-- `plots/optimised_path.png` — same plots for the CBS-optimised path
