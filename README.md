@@ -1,8 +1,6 @@
 # Hybrid Trajectory Replanning for Franka Panda in PyBullet
 
-A simulation of hybrid trajectory replanning for a 7-DoF Franka Panda robot arm, implemented in PyBullet. The system combines **Bidirectional RRT (BiRRT)** path planning with two online replanning strategies — **local path rewiring** for dynamic obstacles and **arm-angle self-motion** for link-level avoidance — based on:
-
-> Li et al., *"Hybrid Trajectory Replanning-Based Dynamic Obstacle Avoidance for Physical Human-Robot Interaction"*, JIRS 2021.
+A simulation of hybrid trajectory replanning for a 7-DoF Franka Panda robot arm, implemented in PyBullet. The system combines **Bidirectional RRT (BiRRT)** path planning with two online replanning strategies — **local path rewiring** for dynamic obstacles and **arm-angle self-motion** for link-level avoidance
 
 ---
 
